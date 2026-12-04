@@ -10,6 +10,7 @@ class Assignment:
     name: str
     class_name: str
     due_date: str
+    due_time: str  # Time the assignment is due, if the student knows it
     priority: str
     completed: bool  # True if the student has finished it
 
@@ -23,17 +24,7 @@ class State:
     completed_count: int  # Number of finished assignments
 
 def navigation() -> list:
-    """Creates buttons for the five main pages.
-    
-    Parameters:
-        None.
-    
-    Returns:
-        A list of navigation buttons.
-    
-    Example:
-        navigation() creates buttons for Home, Add Assignment, View Assignments, Progress Summary, and Settings.
-    """
+    """Creates one horizontal row of buttons for the five main pages."""
     return [
         Button("Home", "index"),
         Button("Add Assignment", "add_assignment"),
@@ -44,17 +35,7 @@ def navigation() -> list:
 
 
 def count_completed(assignments: list[Assignment]) -> int:
-    """Counts how many assignments are finished.
-    
-    Parameters:
-        assignments: A list of Assignment objects.
-    
-    Returns:
-        The number of completed assignments as an integer.
-    
-    Example:
-        count_completed(make_test_state().assignments) returns 1.
-    """
+    """Goes through the assignments and counts how many are completed."""
     # Start at zero and add one for each finished assignment.
     total = 0
 
@@ -66,18 +47,7 @@ def count_completed(assignments: list[Assignment]) -> int:
 
 
 def matches_filters(state: State, assignment: Assignment) -> bool:
-    """Checks if an assignment matches both selected filters.
-    
-    Parameters:
-        state: Stores the selected filters.
-        assignment: The assignment being checked.
-    
-    Returns:
-        True if the assignment matches both filters, otherwise False.
-    
-    Example:
-        matches_filters(make_test_state(), make_test_state().assignments[0]) returns True.
-    """
+    """Checks if an assignment matches the class and priority filters."""
     # Both filters have to match before an assignment is shown.
     class_matches = False
     priority_matches = False
@@ -96,17 +66,7 @@ def matches_filters(state: State, assignment: Assignment) -> bool:
 
 
 def get_classes(state: State) -> list[str]:
-    """Makes a list of class names without duplicates.
-    
-    Parameters:
-        state: Stores the assignments.
-    
-    Returns:
-        A list of class names starting with "All".
-    
-    Example:
-        get_classes(make_test_state()) returns ["All", "Math", "English"].
-    """
+    """Makes a list of all the classes without repeating any."""
     # "All" lets the student see assignments from every class.
     classes = ["All"]
 
@@ -118,17 +78,7 @@ def get_classes(state: State) -> list[str]:
 
 
 def get_percentage(state: State) -> float:
-    """Calculates the percentage of finished assignments.
-    
-    Parameters:
-        state: Stores assignments and the completed count.
-    
-    Returns:
-        The percentage completed, rounded to one decimal place.
-    
-    Example:
-        get_percentage(make_test_state()) returns 50.0.
-    """
+    """Calculates the percentage of assignments that are completed."""
     total = len(state.assignments)
 
     # Avoid dividing by zero when there are no assignments yet.
@@ -140,17 +90,7 @@ def get_percentage(state: State) -> float:
 
 @route
 def index(state: State) -> Page:
-    """Displays the home page and its navigation buttons.
-    
-    Parameters:
-        state: Stores the current website information.
-    
-    Returns:
-        A Page showing the home screen.
-    
-    Example:
-        index(make_test_state()) creates the home page with the title "College Assignment Tracker".
-    """
+    """Displays the home page with buttons to the other pages."""
     return Page(state, [
         Header("College Assignment Tracker"),
         "Welcome to your assignment tracker!",
@@ -162,28 +102,84 @@ def index(state: State) -> Page:
 
 @route
 def add_assignment(state: State) -> Page:
-    """Displays the form for adding an assignment.
-    
-    Parameters:
-        state: Stores the current website information.
-    
-    Returns:
-        A Page with text boxes and a priority selection.
-    
-    Example:
-        add_assignment(make_test_state()) creates a page with an assignment name text box.
-    """
+    """Shows the form where users can enter a new assignment."""
     return Page(state, [
         Header("Add a New Assignment"),
+        "Enter the details for your assignment below.",
+        LineBreak(),
         "Assignment Name:",
-        TextBox("name"),
+        LineBreak(),
+        TextBox(
+            "name",
+            placeholder="Example: Chapter 4 Homework",
+            style_width="380px",
+            style_padding="9px",
+            style_border="1px solid #b8c4d6",
+            style_border_radius="6px",
+            style_background_color="#ffffff"
+        ),
+        LineBreak(),
+        LineBreak(),
         "Class Name:",
-        TextBox("class_name"),
-        "Due Date:",
-        TextBox("due_date", placeholder="YYYY-MM-DD"),
+        LineBreak(),
+        TextBox(
+            "class_name",
+            placeholder="Example: Math 241",
+            style_width="280px",
+            style_padding="9px",
+            style_border="1px solid #b8c4d6",
+            style_border_radius="6px",
+            style_background_color="#ffffff"
+        ),
+        LineBreak(),
+        LineBreak(),
+        "Due Date (MM-DD-YYYY):",
+        LineBreak(),
+        TextBox(
+            "due_date",
+            placeholder="MM-DD-YYYY",
+            style_width="280px",
+            style_padding="9px",
+            style_border="1px solid #b8c4d6",
+            style_border_radius="6px",
+            style_background_color="#ffffff"
+        ),
+        LineBreak(),
+        LineBreak(),
+        "Due Time (optional):",
+        LineBreak(),
+        TextBox(
+            "due_time",
+            placeholder="Example: 11:59 PM",
+            style_width="280px",
+            style_padding="9px",
+            style_border="1px solid #b8c4d6",
+            style_border_radius="6px",
+            style_background_color="#ffffff"
+        ),
+        LineBreak(),
+        LineBreak(),
         "Priority:",
-        SelectBox("priority", ["High", "Medium", "Low"]),
-        Button("Save Assignment", "save_assignment"),
+        LineBreak(),
+        SelectBox(
+            "priority",
+            ["High", "Medium", "Low"],
+            style_width="280px",
+            style_padding="9px",
+            style_border="1px solid #b8c4d6",
+            style_border_radius="6px",
+            style_background_color="#ffffff"
+        ),
+        LineBreak(),
+        LineBreak(),
+        Button(
+            "Save Assignment",
+            "save_assignment",
+            style_background_color="#315b8a",
+            style_color="#ffffff",
+            style_padding="10px 18px",
+            style_border_radius="7px"
+        ),
         Header("Navigation", 3),
         *navigation()
     ])
@@ -191,22 +187,8 @@ def add_assignment(state: State) -> Page:
 
 @route
 def save_assignment(state: State, name: str, class_name: str,
-                    due_date: str, priority: str) -> Page:
-    """Checks the form and saves a new unfinished assignment.
-    
-    Parameters:
-        state: Stores the assignments.
-        name: The assignment name.
-        class_name: The class for the assignment.
-        due_date: The date entered for the assignment.
-        priority: The selected priority level.
-    
-    Returns:
-        A Page confirming the assignment was saved, or showing missing information.
-    
-    Example:
-        save_assignment(state, "Quiz", "Math", "2026-12-10", "High") adds a new Quiz assignment when state is valid.
-    """
+                    due_date: str, due_time: str, priority: str) -> Page:
+    """Checks the form and adds the assignment, including its optional due time."""
     # strip() removes extra spaces so a blank name does not count.
     if name.strip() == "" or class_name.strip() == "":
         return Page(state, [
@@ -227,6 +209,7 @@ def save_assignment(state: State, name: str, class_name: str,
         name.strip(),
         class_name.strip(),
         due_date.strip(),
+        due_time.strip(),
         priority,
         False
     )
@@ -243,22 +226,23 @@ def save_assignment(state: State, name: str, class_name: str,
 
 @route
 def view_assignments(state: State) -> Page:
-    """Displays assignments that match the chosen filters.
-    
-    Parameters:
-        state: Stores assignments and the current filters.
-    
-    Returns:
-        A Page listing matching assignments with their information and buttons.
-    
-    Example:
-        view_assignments(make_test_state()) creates a page showing Homework 1 and Essay.
-    """
+    """Shows assignments that match the selected filters."""
     content = [
         Header("Your Assignments"),
         "Class Filter: " + state.selected_class,
+        LineBreak(),
         "Priority Filter: " + state.priority_filter,
-        Button("Change Filters", "settings")
+        LineBreak(),
+        Button(
+            "Change Filters",
+            "settings",
+            style_background_color="#315b8a",
+            style_color="#ffffff",
+            style_padding="8px 14px",
+            style_border_radius="7px"
+        ),
+        LineBreak(),
+        LineBreak()
     ]
 
     # Count how many assignments are visible after filtering.
@@ -271,37 +255,68 @@ def view_assignments(state: State) -> Page:
         if matches_filters(state, assignment):
             shown = shown + 1
 
-            content.append(
-                Header(assignment.name, 2)
-            )
-            content.append("Class: " + assignment.class_name)
-            content.append("Due Date: " + assignment.due_date)
-            content.append("Priority: " + assignment.priority)
+            # Each assignment is shown in its own card with space between details.
+            assignment_card = [
+                Header(assignment.name, 2),
+                "Class: " + assignment.class_name,
+                LineBreak(),
+                "Due Date: " + assignment.due_date,
+                LineBreak()
+            ]
+
+            # Only show a due time when the student entered one.
+            if assignment.due_time.strip() != "":
+                assignment_card.append("Due Time: " + assignment.due_time)
+                assignment_card.append(LineBreak())
+
+            assignment_card.append("Priority: " + assignment.priority)
+            assignment_card.append(LineBreak())
 
             if assignment.completed:
-                content.append("Status: Completed")
+                assignment_card.append("Status: Completed")
             else:
-                content.append("Status: Not Completed")
-                content.append(
+                assignment_card.append("Status: Not Completed")
+                assignment_card.append(LineBreak())
+                assignment_card.append(
                     Button(
                         "Mark Complete",
                         "complete_assignment",
-                        [Argument("assignment_index", index_number)]
+                        [Argument("assignment_index", index_number)],
+                        style_background_color="#315b8a",
+                        style_color="#ffffff",
+                        style_padding="8px 14px",
+                        style_border_radius="7px"
                     )
                 )
 
-            content.append(
+            assignment_card.append(LineBreak())
+            assignment_card.append(
                 Button(
                     "Delete Assignment",
                     "delete_assignment",
-                    [Argument("assignment_index", index_number)]
+                    [Argument("assignment_index", index_number)],
+                    style_background_color="#8b3a3a",
+                    style_color="#ffffff",
+                    style_padding="8px 14px",
+                    style_border_radius="7px"
                 )
             )
 
-            content.append(HorizontalRule())
+            content.append(
+                Div(
+                    *assignment_card,
+                    style_background_color="#f5f7fb",
+                    style_border="1px solid #d8e0eb",
+                    style_border_radius="10px",
+                    style_padding="14px",
+                    style_margin="12px 0"
+                )
+            )
 
     if shown == 0:
         content.append("No assignments match your current filters.")
+        content.append(LineBreak())
+        content.append(LineBreak())
 
     # Put the navigation buttons at the bottom of the page.
     content.extend(navigation())
@@ -311,18 +326,7 @@ def view_assignments(state: State) -> Page:
 
 @route
 def complete_assignment(state: State, assignment_index: int) -> Page:
-    """Marks an assignment as finished and updates the count.
-    
-    Parameters:
-        state: Stores assignments and the completed count.
-        assignment_index: The position of the assignment in the list.
-    
-    Returns:
-        A Page showing the updated assignment list.
-    
-    Example:
-        complete_assignment(state, 0) marks the first assignment complete if it exists.
-    """
+    """Marks an assignment complete and updates the completed count."""
     if 0 <= assignment_index < len(state.assignments):
         assignment = state.assignments[assignment_index]
 
@@ -336,18 +340,7 @@ def complete_assignment(state: State, assignment_index: int) -> Page:
 
 @route
 def delete_assignment(state: State, assignment_index: int) -> Page:
-    """Deletes an assignment and adjusts the completed count if needed.
-    
-    Parameters:
-        state: Stores assignments and the completed count.
-        assignment_index: The position of the assignment to delete.
-    
-    Returns:
-        A Page showing the updated assignment list.
-    
-    Example:
-        delete_assignment(state, 0) removes the first assignment if it exists.
-    """
+    """Removes an assignment and updates the completed count if needed."""
     if 0 <= assignment_index < len(state.assignments):
         assignment = state.assignments[assignment_index]
 
@@ -362,17 +355,7 @@ def delete_assignment(state: State, assignment_index: int) -> Page:
 
 @route
 def summary(state: State) -> Page:
-    """Shows totals and the percentage of completed assignments.
-    
-    Parameters:
-        state: Stores assignments and the completed count.
-    
-    Returns:
-        A Page showing the progress summary.
-    
-    Example:
-        summary(make_test_state()) creates a page showing 2 total assignments and 50.0% completed.
-    """
+    """Shows how many assignments are completed and how many are left."""
     total = len(state.assignments)
     completed = state.completed_count
     # Unfinished assignments are everything not marked complete.
@@ -382,26 +365,24 @@ def summary(state: State) -> Page:
     return Page(state, [
         Header("Progress Summary"),
         "Total Assignments: " + str(total),
+        LineBreak(),
+        LineBreak(),
         "Completed Assignments: " + str(completed),
+        LineBreak(),
+        LineBreak(),
         "Unfinished Assignments: " + str(unfinished),
+        LineBreak(),
+        LineBreak(),
         "Percentage Completed: " + str(percentage) + "%",
+        LineBreak(),
+        LineBreak(),
         *navigation()
     ])
 
 
 @route
 def settings(state: State) -> Page:
-    """Displays the class and priority filter choices.
-    
-    Parameters:
-        state: Stores assignments and selected filters.
-    
-    Returns:
-        A Page where the user can choose filters.
-    
-    Example:
-        settings(make_test_state()) creates a page with class and priority dropdowns.
-    """
+    """Shows the settings page where users can choose filters."""
     classes = get_classes(state)
 
     # A deleted class may no longer be an available option.
@@ -411,15 +392,52 @@ def settings(state: State) -> Page:
     return Page(state, [
         Header("Settings"),
         "Choose which assignments you want to see.",
+        LineBreak(),
         "Filter by Class:",
-        SelectBox("selected_class", classes, state.selected_class),
+        LineBreak(),
+        SelectBox(
+            "selected_class",
+            classes,
+            state.selected_class,
+            style_width="280px",
+            style_padding="9px",
+            style_border="1px solid #b8c4d6",
+            style_border_radius="6px",
+            style_background_color="#ffffff"
+        ),
+        LineBreak(),
+        LineBreak(),
         "Filter by Priority:",
+        LineBreak(),
         SelectBox(
             "priority_filter",
             ["All", "High", "Medium", "Low"],
-            state.priority_filter
+            state.priority_filter,
+            style_width="280px",
+            style_padding="9px",
+            style_border="1px solid #b8c4d6",
+            style_border_radius="6px",
+            style_background_color="#ffffff"
         ),
-        Button("Apply Filters", "update_filters"),
+        LineBreak(),
+        LineBreak(),
+        Button(
+            "Apply Filters",
+            "update_filters",
+            style_background_color="#315b8a",
+            style_color="#ffffff",
+            style_padding="10px 18px",
+            style_border_radius="7px"
+        ),
+        LineBreak(),
+        Button(
+            "Reset Filters",
+            "reset_filters",
+            style_background_color="#e6ebf2",
+            style_color="#263445",
+            style_padding="9px 16px",
+            style_border_radius="7px"
+        ),
         Header("Navigation", 3),
         *navigation()
     ])
@@ -428,19 +446,7 @@ def settings(state: State) -> Page:
 @route
 def update_filters(state: State, selected_class: str,
                    priority_filter: str) -> Page:
-    """Saves the selected filters and displays matching assignments.
-    
-    Parameters:
-        state: Stores assignments and selected filters.
-        selected_class: The class to show, or "All".
-        priority_filter: The priority to show, or "All".
-    
-    Returns:
-        A Page showing assignments with the updated filters.
-    
-    Example:
-        update_filters(state, "Math", "High") sets the filters to Math and High.
-    """
+    """Updates the class and priority filters based on the user selections."""
     # Save these choices in State so other pages can use them.
     state.selected_class = selected_class
     state.priority_filter = priority_filter
@@ -448,22 +454,23 @@ def update_filters(state: State, selected_class: str,
     return view_assignments(state)
 
 
+@route
+def reset_filters(state: State) -> Page:
+    """Clears both filters so the user can see all assignments again."""
+    # Set both filters back to All instead of making the user change them
+    # separately.
+    state.selected_class = "All"
+    state.priority_filter = "All"
+
+    return view_assignments(state)
+
+
 def make_test_state() -> State:
-    """Creates sample assignments for testing the website.
-    
-    Parameters:
-        None.
-    
-    Returns:
-        A State with two assignments, one already completed.
-    
-    Example:
-        make_test_state() returns a State with Homework 1 and Essay and a completed count of 1.
-    """
+    """Creates example assignments to use when testing the website."""
     # One finished and one unfinished assignment for testing.
     return State([
-        Assignment("Homework 1", "Math", "2026-12-01", "High", False),
-        Assignment("Essay", "English", "2026-12-05", "Low", True)
+        Assignment("Homework 1", "Math", "12-01-2026", "11:59 PM", "High", False),
+        Assignment("Essay", "English", "12-05-2026", "", "Low", True)
     ], "All", "All", 1)
 
 
@@ -479,6 +486,7 @@ assert_equal(matches_filters(test_state, test_state.assignments[0]), True)
 # Make sure each main page contains something we expect to see.
 assert_has(index(make_test_state()), Header("College Assignment Tracker"))
 assert_has(add_assignment(make_test_state()), TextBox("name"))
+assert_has(add_assignment(make_test_state()), TextBox("due_time"))
 assert_has(view_assignments(make_test_state()), Header("Your Assignments"))
 assert_has(summary(make_test_state()), Header("Progress Summary"))
 assert_has(settings(make_test_state()), Header("Settings"))
@@ -487,7 +495,7 @@ assert_has(settings(make_test_state()), Header("Settings"))
 # Make sure saving adds a new assignment to the list.
 test_state = State([], "All", "All", 0)
 
-save_assignment(test_state, "Quiz", "Math", "2026-12-10", "High")
+save_assignment(test_state, "Quiz", "Math", "12-10-2026", "11:59 PM", "High")
 
 assert_equal(len(test_state.assignments), 1)
 assert_equal(test_state.assignments[0].name, "Quiz")
@@ -497,7 +505,7 @@ assert_equal(test_state.completed_count, 0)
 # An empty name should not create an assignment.
 test_state = State([], "All", "All", 0)
 
-save_assignment(test_state, "", "Math", "2026-12-10", "High")
+save_assignment(test_state, "", "Math", "12-10-2026", "11:59 PM", "High")
 
 assert_equal(len(test_state.assignments), 0)
 
@@ -546,6 +554,17 @@ assert_equal(matches_filters(test_state, test_state.assignments[0]), True)
 assert_equal(matches_filters(test_state, test_state.assignments[1]), False)
 
 
+# Resetting filters should let the user see assignments from every class and priority.
+test_state = make_test_state()
+test_state.selected_class = "Math"
+test_state.priority_filter = "High"
+
+reset_filters(test_state)
+
+assert_equal(test_state.selected_class, "All")
+assert_equal(test_state.priority_filter, "All")
+
+
 
 set_website_title("College Assignment Tracker")
 
@@ -559,3 +578,5 @@ set_site_information(
 
 
 start_server(State([], "All", "All", 0))
+
+
